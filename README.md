@@ -1,6 +1,6 @@
 # StayPatch
 
-[简体中文](#简体中文)
+[Open StayPatch](https://loaff123.github.io/staypatch/) · [简体中文](#简体中文)
 
 An eight-night request fits the lodge every night. Room 1 is booked for the first four nights and room 2 for the last four. Is it worth reshuffling existing bookings to give the new guest a single room?
 
