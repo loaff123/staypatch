@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<title>StayPatch</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header>
+<div class="wrap bar"><h1><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#095948"/><path d="M7 12h13m4 0h5M7 18h6m4 0h12M7 24h10m4 0h8" stroke="#ffdf9c" stroke-width="3.6"/></svg>StayPatch</h1>
+<button id="help" data-t="Guide|使用指南"></button><button id="lang">简体中文</button></div>
+</header>
+<main class="wrap">
+<section id="intro">
+<div><div class="eyebrow" id="source"></div>
+<h2 id="title"></h2><div id="context"></div></div>
+<div class="tools"><button id="reset" disabled data-t="Example|恢复示例"></button><button class="primary" id="edit" data-t="Edit stays|编辑预订"></button></div>
+</section>
+<p role="alert" id="error"></p>
+<div id="results" hidden>
+<div class="row"><h3 data-t="Compare arrival plans|比较入住方案"></h3><button class="link" id="best"></button></div>
+<p class="muted" data-t="Choose one room or switch the new guest before a night. Lower change costs are better.|可全程同房，也可在某晚前为新客换房一次。调整成本越低越好。"></p>
+<div id="choices"></div>
+<div class="grid">
+<section class="card">
+<div class="row"><h3 data-t="Room calendar|房态日历"></h3>
+<div class="toggle"><button id="before" data-t="Original|原排房"></button><button id="after" data-t="Proposed|新排房"></button></div></div>
+<div class="legend"><span class="guest" data-t="New stay|新预订"></span><span class="change" data-t="Reassigned|已调整"></span><span class="same" data-t="Unchanged|未调整"></span><span class="lock" data-t="◆ Locked|◆ 锁定"></span></div>
+<div class="scroll" tabindex="0" role="region" id="frame"><table id="board"></table></div>
+<div id="detail" role="status"></div>
+<div class="exports"><button id="csv" data-t="↓ Proposed CSV|↓ 新排房 CSV"></button><button id="input" data-t="↓ Input JSON|↓ 输入 JSON"></button><button id="report" data-t="↓ All results|↓ 全部结果"></button></div>
+</section>
+<section class="card summary" aria-live="polite" aria-atomic="true">
+<h3 id="plan"></h3>
+<p id="empty"></p>
+<div id="solution">
+<div class="numbers"><div><b id="value"></b><span data-t="Cost|调整成本"></span></div><div><b id="edits"></b><span data-t="Reassigned|调整笔数"></span></div></div>
+<h4 data-t="Proposed moves|建议调整"></h4><div id="moves"></div>
+<h4 id="count"></h4>
+<div id="required"></div><div id="possible"></div>
+</div>
+</section>
+</div>
+<p class="muted foot" data-t="Runs in your browser. Use booking codes only. Confirm room eligibility and guest consent before making changes.|计算在浏览器中完成。只填预订代号，执行前请核实房间条件并征得客人同意。"></p>
+</div>
+</main>
+<dialog id="guide" aria-labelledby="how">
+<h2 id="how" data-t="Reading the plan|如何解读方案"></h2>
+<p data-t="An open room every night may mean a different room each night. Check the original calendar, then compare the proposed assignments. Select any booking for its dates and eligible rooms.|每天有空房，空的可能是不同房间。对照原排房与新排房，选择预订查看日期与可用房号。"></p>
+<p data-t="Each option minimizes the sum of weights of reassigned bookings, then their number. The new guest’s own switch is unpriced. Compare that inconvenience separately. A switch always changes rooms and needs consent.|每项先最小化调整权重之和，再最小化调整笔数。新客自身换房的不便未计价，请单独权衡。换房必须更换房号并征得同意。"></p>
+<p data-t="Only pre-arrival assignments change. Each original booking stays in one room. Lock fixed rooms with a single eligible number. Checkout leaves the room free that night. Allow time for cleaning separately.|只调整到店前排房。原预订全程同房，只填一个可用房号即可锁定。退房当晚可以接客，请另行核实清洁时间。"></p>
+<p data-t="In the example, both lowest-cost one-room plans reassign Ash and either Elm or Cove. Try switching before night 6. No earlier booking needs to change.|示例中，全程同房的两种最低成本方案都要调整 Ash，再调整 Elm 或 Cove 之一。试试第 6 晚前换房，原预订均可保持不动。"></p>
+<p data-t="Edits stay in memory until reload or reset. Save the input for the command line. CSV always exports the proposed plan. Results include a witness for every feasible option.|编辑仅保留至刷新或恢复示例。下载输入供命令行使用。CSV 始终导出新排房，全部结果含每项可行方案的一个排房实例。"></p>
+<form method="dialog"><button class="primary" data-t="Close|关闭"></button></form>
+</dialog>
+<dialog id="editor" aria-labelledby="formTitle">
+<form id="form">
+<h2 id="formTitle" data-t="Edit stays|编辑预订"></h2>
+<div class="pair"><label><span data-t="Rooms · 2–6|房间数 · 2–6"></span><input id="rooms" inputmode="numeric" value="5"></label>
+<label><span data-t="Nights · 1–42|晚数 · 1–42"></span><input id="nights" inputmode="numeric" value="10"></label></div>
+<label><span data-t="New stay · arrival, checkout, eligible rooms|新预订 · 到店, 退房, 可用房号"></span>
+<input id="request" value="2,10,12"></label>
+<p class="muted" data-t="2,10,12 means nights 2–9 in room 1 or 2. Use ascending digits without spaces. Checkout can be one past the last night.|2,10,12 表示第 2 至 9 晚可住 1 或 2 号房。房号升序连写，退房可在末晚次日。"></p>
+<label><span data-t="Existing stays · one per line, up to 120|原预订 · 每行一笔，最多 120 笔"></span><small data-t="Code, arrival, checkout, room, weight, eligible rooms|代号, 到店, 退房, 原房号, 权重, 可用房号"></small>
+<textarea spellcheck="false" id="copy" rows="8" placeholder="Ash,2,6,1,3,135"></textarea></label>
+<p class="muted" data-t="Use anonymous codes starting with A–Z or a–z, up to 12 letters, digits, _ or -. Weights 1–999. Include the original room, or list it alone to lock.|用英文字母开头的匿名代号，限 12 个字母、数字、_ 或 -。权重 1–999。可用房号须含原房号，只填原房号即锁定。"></p>
+<p id="invalid" role="alert"></p><button id="cancel" type="button" data-t="Cancel|取消"></button> <button class="primary" id="apply" data-t="Compare plans|比较方案"></button>
+</form></dialog>
+</body></html>

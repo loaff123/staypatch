@@ -1,0 +1,1 @@
+PASS seed 20261229, 606 jobs, 245 no fit, 1282 options, 655 feasible, 272 ties, 10 varying change sets, 14 corruptions caught

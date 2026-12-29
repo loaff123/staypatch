@@ -1,0 +1,1 @@
+PASS two rooms, three nights, 30258 jobs, 50430 options, 8124 feasible
